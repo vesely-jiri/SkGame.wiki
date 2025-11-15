@@ -1,10 +1,10 @@
-### Welcome to SkGame wiki
+# Welcome to SkGame wiki
 
-# What is SkGame?
+### What is SkGame?
 SkGame is a Skript addon framework for creating minigames, that follows unified conventions, including vanilla implementation
 
-# Why SkGame?
+### Why SkGame?
 Use this addon to create minigames, that can be easily shared across community, without having to recode whole files, to make it work
 
-# Why Vanilla implementation?
+### Why Vanilla implementation?
 Vanilla implementation contains complete bundle of core mechanics for multi-session support, simple map setup, session handling and basic API functions
