@@ -23,7 +23,7 @@ The lobby spawn is where players are teleported after a game ends.
 2. Open `/game admin` → click the **Settings** button (compass icon).
 3. Click **Set lobby spawn** — your current location is saved.
 
-The lobby spawn is stored in `plugins/SkGame/config.yml` under `lobby:`.
+The lobby spawn is stored in `plugins/SkGame/lobby.yml`.
 
 ---
 
