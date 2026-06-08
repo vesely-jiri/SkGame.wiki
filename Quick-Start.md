@@ -1,27 +1,28 @@
 # Quick Start — Your First Minigame in 10 Minutes
 
-This guide builds a minimal working minigame from scratch. You need SkGame installed, a lobby spawn set (`/skgame setlobby`), and at least one map created via `/game admin`.
+This guide builds a minimal working minigame from scratch. You need SkGame installed, a lobby spawn set (see **[[Admin-Setup]]**), and at least one map created via `/game admin`.
 
 ---
 
 ## Step 1 — Register a minigame
 
-Create a new `.sk` file in `plugins/Skript/scripts/` (e.g. `mygame.sk`). Add a registration block that runs on script load:
+Create a new `.sk` file in `plugins/Skript/scripts/` (e.g. `mygame.sk`). Add a top-level registration block:
 
 ```skript
-on load:
-    register minigame with id "mygame":
-        set minigame value "name" of event-minigame to "My Game"
-        set minigame value "icon" of event-minigame to a diamond sword
-        set minigame value "min_players" of event-minigame to 2
-        set gamemap value "spawn" of event-minigame to a custom value:
-            set value name to "Spawn location"
-            set value type to a location
-            set value plurality to singular
+register minigame with id "mygame":
+    name: "My Game"
+    icon: diamond sword
+    min players: 2
+    values:
+        gamemap value "spawn":
+            name: "Spawn location"
+            type: a location
+            description: "Where players spawn at game start"
 ```
 
 - The `id` is the internal key used in event patterns — lowercase, no spaces.
-- `gamemap value` declares a per-map config key that admins must fill in the GUI.
+- `values:` declares per-map config keys that admins fill in the GUI.
+- The block is a top-level structure — no `on load:` wrapper needed.
 
 ---
 
@@ -85,14 +86,13 @@ To stop: `/game` → your session → **Stop game** (or `stop game of {_session}
 ## Full example
 
 ```skript
-on load:
-    register minigame with id "mygame":
-        set minigame value "name" of event-minigame to "My Game"
-        set minigame value "min_players" of event-minigame to 2
-        set gamemap value "spawn" of event-minigame to a custom value:
-            set value name to "Spawn location"
-            set value type to a location
-            set value plurality to singular
+register minigame with id "mygame":
+    name: "My Game"
+    min players: 2
+    values:
+        gamemap value "spawn":
+            name: "Spawn location"
+            type: a location
 
 on "mygame" game start:
     set {_spawn} to gamemap value "spawn" of event-session
@@ -111,3 +111,4 @@ on "mygame" game stop:
 - **[[Core-Concepts]]** — understand Session state, roles, and the full domain model
 - **[[API-Reference]]** — every expression, effect, condition, and event
 - **[[Bundled-Minigames]]** — study Bomberman or KOTH for real-world patterns
+- **[[Admin-Setup]]** — full admin guide for map setup and server configuration

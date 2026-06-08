@@ -15,14 +15,13 @@ A **MiniGame** is a game type definition — it describes what kind of game exis
 - Registered at script load time.
 
 ```skript
-on load:
-    register minigame with id "koth":
-        set minigame value "name" of event-minigame to "King of the Hill"
-        set minigame value "min_players" of event-minigame to 2
-        set gamemap value "hill" of event-minigame to a custom value:
-            set value name to "Hill location"
-            set value type to a location
-            set value plurality to singular
+register minigame with id "koth":
+    name: "King of the Hill"
+    min players: 2
+    values:
+        gamemap value "hill":
+            name: "Hill location"
+            type: a location
 ```
 
 ---

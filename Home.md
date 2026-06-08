@@ -9,7 +9,7 @@ SkGame is a Skript addon for Paper 1.21+ that provides a multi-instance minigame
 | Dependency | Version |
 |------------|---------|
 | Paper | 1.21+ |
-| Skript | 2.15+ |
+| Skript | 2.13+ |
 | Java | 21 |
 | SkBee _(optional)_ | any — adds SkBee bound region support |
 | WorldGuard _(optional)_ | 7.x — adds WorldGuard region support |
@@ -20,7 +20,7 @@ SkGame is a Skript addon for Paper 1.21+ that provides a multi-instance minigame
 2. Place it in `plugins/`.
 3. Restart the server.
 4. Bundled minigame scripts are installed automatically to `plugins/Skript/scripts/skgame/minigames/`.
-5. Set a lobby spawn: `/skgame setlobby`
+5. Set a lobby spawn via `/game admin` → **Set lobby spawn**.
 
 ---
 
@@ -31,7 +31,14 @@ SkGame is a Skript addon for Paper 1.21+ that provides a multi-instance minigame
 | **[[Quick-Start]]** | Register your first minigame in 10 minutes |
 | **[[Core-Concepts]]** | MiniGame, GameMap, Session, GamePlayer — how it all fits together |
 | **[[API-Reference]]** | Complete Skript syntax reference — all effects, expressions, conditions, events, sections |
+| **[[Events-Reference]]** | All events with event-values and cancellable flag |
+| **[[Custom-Values]]** | Per-session and per-player custom values — declaration and use |
+| **[[Team-API]]** | Team setup, assignment, and scoring |
+| **[[Score-API]]** | Player and team score tracking |
+| **[[Messages-and-Locale]]** | Localization system, message keys, and hot-reload |
+| **[[Commands-Reference]]** | All `/game` and `/skgame` commands with permissions |
 | **[[Bundled-Minigames]]** | Bomberman, KOTH, Spleef, CTF, Volleyball — usage and customization |
+| **[[Admin-Setup]]** | Server admin guide — map setup, lobby, maintenance (no Skript knowledge needed) |
 
 ---
 
@@ -50,10 +57,9 @@ SkGame is a Skript addon for Paper 1.21+ that provides a multi-instance minigame
 ## 30-second example
 
 ```skript
-on load:
-    register minigame with id "mygame":
-        set minigame value "name" of event-minigame to "My Game"
-        set minigame value "min_players" of event-minigame to 2
+register minigame with id "mygame":
+    name: "My Game"
+    min players: 2
 
 on "mygame" game start:
     loop session players of event-session:

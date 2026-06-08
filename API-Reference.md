@@ -15,11 +15,38 @@ All Skript syntax SkGame provides. Patterns are extracted directly from Java sou
 Sections that run at script load time to define game types and maps.
 
 ### `(register|create) [new] minigame (with|from) id %string%:`
-Registers a new MiniGame. Use as a structure (top-level) or inside `on load:`.
+Registers a new MiniGame. Use as a top-level structure (recommended) — no `on load:` wrapper needed.
+
+Supported property keys inside the block:
+
+| Key | Type | Notes |
+|-----|------|-------|
+| `name:` | text | Display name |
+| `icon:` | item | GUI icon |
+| `description:` | text | Short description |
+| `author:` | text | Author credit |
+| `min players:` | number | Minimum players to start |
+| `tags:` | tag list | e.g. `pvp, ffa, team` |
+| `cancel events:` | event list | e.g. `hunger, item-drop, block-break` |
+| `teams:` | block | Team definitions (see [[Team-API]]) |
+| `team assignment:` | mode | `auto`, `manual`, or `vote` |
+| `values:` | block | Gamemap value schema (see below) |
+
 ```skript
 register minigame with id "koth":
-    set minigame value "name" of event-minigame to "King of the Hill"
-    set minigame value "min_players" of event-minigame to 2
+    name: "King of the Hill"
+    icon: red banner
+    min players: 2
+    tags: pvp, ffa
+    cancel events: hunger, item-drop
+    values:
+        gamemap value "spawnpoints":
+            name: "Spawn points"
+            type: a location
+            plurality: plural
+        gamemap value "hill_region":
+            name: "Hill region"
+            type: a region
 ```
 
 ### `(register|create) [new] [game[ ]]map (with|from) id %string%:`
@@ -30,16 +57,27 @@ create new game map with id "arena1":
 ```
 
 ### `set gamemap value %string% of %minigame% to [a] custom value:`
-Declares a per-map config key schema on a MiniGame. Must be called inside a minigame registration block.
+Imperative form for declaring a per-map config key. **Prefer the declarative `values:` block inside `register minigame` instead.** This form works but requires `event-minigame` context (i.e. inside the registration block body).
+
 ```skript
-set gamemap value "spawn" of event-minigame to a custom value:
-    set value name to "Spawn location"
-    set value type to a location
-    set value plurality to singular
+# Declarative form (preferred):
+register minigame with id "mygame":
+    values:
+        gamemap value "spawn":
+            name: "Spawn location"
+            type: a location
+            plurality: singular
+
+# Imperative form (legacy, still works):
+register minigame with id "mygame":
+    set gamemap value "spawn" of event-minigame to a custom value:
+        set value name to "Spawn location"
+        set value type to a location
+        set value plurality to singular
 ```
 
 ### `[a] custom [[mini]game] value`
-Inline section that constructs a CustomValue. Used inside `set gamemap value … to a custom value:`.
+Inline section that constructs a CustomValue. Used inside the imperative `set gamemap value … to a custom value:`.
 ```skript
 set gamemap value "lives" of event-minigame to a custom value:
     set value name to "Lives"
