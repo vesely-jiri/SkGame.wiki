@@ -29,27 +29,29 @@ The lobby spawn is stored in `plugins/SkGame/lobby.yml`.
 
 ## 3. Create a Map
 
-A **map** is a named arena that minigames are played on.
+A **map** is a named arena that minigames are played on. Creating a map requires marking its boundary with a wand first.
 
-1. `/game admin` → click **Create Map**
+**Step 1 — Get the wand:**
+1. Open `/game admin`
+2. Click **Get wand** — a red concrete block appears in your inventory
+
+**Step 2 — Mark the arena corners:**
+1. Left-click a block to set **position 1** (one corner)
+2. Right-click a block to set **position 2** (opposite corner)
+3. A boundary preview appears between the two corners
+
+**Step 3 — Create the map:**
+1. Click **Create map** in the admin GUI
 2. Type a map id (lowercase, no spaces — e.g. `arena1`) in chat
-3. The map appears in the list
+3. The map is created and the region is saved automatically
 
-### Set the map region
-
-The region defines the play area used for entity cleanup and area checks.
-
-1. Click the map → **Edit region**
-2. You receive a **wand item** (red concrete block)
-3. Left-click a block to set **position 1**, right-click to set **position 2**
-4. Type `save` in chat to confirm, or `cancel` to abort
-5. Drop the wand to exit edit mode without saving
+The region defines the play area used for entity cleanup. Both corners must be set before you can create the map.
 
 ### Assign a minigame to the map
 
 One map can support multiple minigames.
 
-1. Click the map → **Map Minigames**
+1. Click the map in the admin GUI → **Map Minigames**
 2. Click a minigame to assign/unassign it
 3. A map needs at least one minigame assigned before sessions can use it
 
@@ -60,10 +62,10 @@ Each minigame declares config keys that you must fill per-map (e.g. spawn points
 1. Click the map → **Map Minigames** → click the assigned minigame → **Gamemap Values**
 2. Each key shows its name, type, and description
 3. Click a key to set its value:
-   - **Location** — you enter wand mode; set pos1/pos2 or stand at the point and type `save`
-   - **Region** — wand mode for two corners
+   - **Location** — stand where you want the location and type `save` in chat
+   - **Region** — wand mode: left-click pos1, right-click pos2, type `save`
    - **Number / Text** — type the value in chat
-   - **Plural values** — a list GUI appears; use `[+]` to add entries
+   - **List (plural)** — a list GUI appears; use `[+]` to add entries
 
 Values are saved to `plugins/SkGame/storage/maps.yml`.
 
@@ -82,6 +84,7 @@ Grant these permissions to the appropriate groups:
 | `skgame.profile.others` | op | `/game profile <other>` |
 | `skgame.report` | true | `/game report` |
 | `skgame.report.notify` | op | Receive report alerts in chat |
+| `skgame.game.create` | true | Create a new session via the main GUI |
 | `skgame.info` | true | `/skgame info` |
 | `skgame.info.extended` | op | Uptime, DB stats, update check in `/skgame info` |
 
@@ -106,12 +109,14 @@ When all sessions end while maintenance is on, all online admins receive a notif
 After editing config or message files, reload without restarting:
 
 ```
-/skgame reload all        # everything
-/skgame reload config     # config.yml
+/skgame reload all        # config + messages + storage (not scripts)
+/skgame reload config     # config.yml + scoreboard
 /skgame reload messages   # messages_*.yml files
-/skgame reload storage    # minigames.yml + maps.yml
-/skgame reload scripts    # Skript reload (reloads minigame .sk files)
+/skgame reload storage    # minigames.yml + maps.yml (avoid during active sessions)
+/skgame reload scripts    # tells Skript to reload skgame .sk files
 ```
+
+> **Note:** `reload storage` replaces in-memory minigame/map objects. Avoid while sessions are running — active sessions hold references to the old objects.
 
 ---
 
@@ -140,7 +145,8 @@ Located at `plugins/SkGame/config.yml`:
 ## 9. Troubleshooting
 
 **Players can't create sessions:**
-- Check `maintenance mode` isn't on (`/skgame maintenance status`)
+- Check maintenance mode isn't on (`/skgame maintenance status`)
+- Ensure the player has `skgame.game.create` permission (default: true, but may be denied by a permission plugin)
 - Ensure at least one minigame is registered (`/skgame info`)
 - Ensure at least one map is configured with a minigame assigned and gamemap values filled
 
