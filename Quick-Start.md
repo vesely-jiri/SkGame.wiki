@@ -9,20 +9,29 @@ This guide builds a minimal working minigame from scratch. You need SkGame insta
 Create a new `.sk` file in `plugins/Skript/scripts/` (e.g. `mygame.sk`). Add a top-level registration block:
 
 ```skript
+locale "mygame":
+    start:
+        en: "&aGame started! Good luck."
+
 register minigame with id "mygame":
     name: "My Game"
     icon: diamond sword
     min players: 2
+    time: 6000
+    weather: "clear"
     values:
-        gamemap value "spawn":
-            name: "Spawn location"
+        gamemap value "spawnpoints":
+            name: "Spawn locations"
             type: a location
-            description: "Where players spawn at game start"
+            plurality: plural
+            description: "Where players teleport on game start"
 ```
 
 - The `id` is the internal key used in event patterns — lowercase, no spaces.
+- `locale "mygame":` defines player-visible strings in multiple languages at the top level (no `on load:` wrapper).
 - `values:` declares per-map config keys that admins fill in the GUI.
-- The block is a top-level structure — no `on load:` wrapper needed.
+- `time:` and `weather:` are optional — applied automatically when the game starts.
+- The registration block is a top-level structure — no `on load:` wrapper needed.
 
 ---
 
@@ -47,14 +56,16 @@ on "mygame" game start:
     # event-minigame: the MiniGame
     # event-map: the GameMap
 
-    set {_spawn} to gamemap value "spawn" of event-session
+    set {_spawns::*} to gamemap values "spawnpoints" of event-session
+    spread shuffled (session players of event-session) across shuffled {_spawns::*}
     loop session players of event-session:
         reset loop-player for game
-        teleport loop-player to {_spawn}
-        send "&aGame started! Good luck." to loop-player
+    send locale "mygame:start" to session players of event-session
 ```
 
 `reset %player% for game` clears inventory, potion effects, flight, food, health, and gamemode.
+
+`spread %players% across %locations%` teleports each player to a spawn point. Distributes in order and wraps around if there are more players than spawns.
 
 ---
 
@@ -86,21 +97,33 @@ To stop: `/game` → your session → **Stop game** (or `stop game of {_session}
 ## Full example
 
 ```skript
+locale "mygame":
+    start:
+        en: "&aGame started! Good luck."
+    over:
+        en: "&cGame over!"
+
 register minigame with id "mygame":
     name: "My Game"
     min players: 2
+    time: 6000
+    weather: "clear"
+    cancel events: hunger, item-drop
     values:
-        gamemap value "spawn":
-            name: "Spawn location"
+        gamemap value "spawnpoints":
+            name: "Spawn locations"
             type: a location
+            plurality: plural
 
 on "mygame" game start:
-    set {_spawn} to gamemap value "spawn" of event-session
+    set {_spawns::*} to gamemap values "spawnpoints" of event-session
+    spread shuffled (session players of event-session) across shuffled {_spawns::*}
     loop session players of event-session:
         reset loop-player for game
-        teleport loop-player to {_spawn}
+    send locale "mygame:start" to session players of event-session
 
 on "mygame" game stop:
+    send locale "mygame:over" to session members of event-session
     teleport players of event-session to lobby
 ```
 

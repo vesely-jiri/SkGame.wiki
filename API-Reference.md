@@ -28,6 +28,8 @@ Supported property keys inside the block:
 | `min players:` | number | Minimum players to start |
 | `tags:` | tag list | e.g. `pvp, ffa, team` |
 | `cancel events:` | event list | e.g. `hunger, item-drop, block-break` |
+| `time:` | number | World time in ticks set on game start (0=midnight, 6000=noon) |
+| `weather:` | text | `"clear"`, `"rain"`, or `"storm"` set on game start |
 | `teams:` | block | Team definitions (see [[Team-API]]) |
 | `team assignment:` | mode | `auto`, `manual`, or `vote` |
 | `values:` | block | Gamemap value schema (see below) |
@@ -46,7 +48,7 @@ register minigame with id "koth":
             plurality: plural
         gamemap value "hill_region":
             name: "Hill region"
-            type: a region
+            type: an arena
 ```
 
 ### `(register|create) [new] [game[ ]]map (with|from) id %string%:`
@@ -75,6 +77,22 @@ register minigame with id "mygame":
         set value type to a location
         set value plurality to singular
 ```
+
+### `locale %string%:`
+Defines a script-local locale namespace. The section body is a tree of `key: locale-code: "text"` entries. Each player receives the text for their own locale; falls back to `en` if theirs is missing.
+
+```skript
+locale "koth":
+    game.start:
+        cs: "&aKing of the Hill začal!"
+        en: "&aKing of the Hill started!"
+    game.over:
+        en: "&7Game over."
+```
+
+Key path is `namespace:dotted.key` (e.g. `"koth:game.start"`). Used with `send locale`, `locale %string% for %player%`, and the title/actionbar variants.
+
+---
 
 ### `[a] custom [[mini]game] value`
 Inline section that constructs a CustomValue. Used inside the imperative `set gamemap value … to a custom value:`.
@@ -134,6 +152,37 @@ cancel countdown of event-session
 
 ### Player Management
 
+#### `spread %livingentities% across %locations%`
+Teleports each entity to one of the given locations. Distributes in order; wraps around if there are more entities than locations.
+```skript
+on "koth" game start:
+    set {_spawns::*} to gamemap values "spawnpoints" of event-session
+    spread shuffled (session players of event-session) across shuffled {_spawns::*}
+```
+
+---
+
+#### `send locale %string% to %players%`
+Sends a localized chat message to one or more players using each player's own locale. Key format: `"namespace:key"`.
+```skript
+send locale "koth:game.start" to session players of event-session
+send locale "koth:game.over" to session members of event-session
+```
+
+#### `send title locale %string% [with subtitle %-string%] to %players% [for %-timespan%] [with fade in %-timespan% and fade out %-timespan%]`
+Sends a localized title (optionally with subtitle) to players. Players each receive the text in their own locale.
+```skript
+send title locale "spleef:win.title" to session members of event-session for 3 seconds
+```
+
+#### `send actionbar locale %string% to %players%`
+Sends a localized action bar message to one or more players.
+```skript
+send actionbar locale "koth:hill.info" to session players of event-session
+```
+
+---
+
 #### `reset %players% (for|in) game`
 Fully resets a player: clears inventory, effects, flight, food, health, and gamemode to survival.
 ```skript
@@ -157,7 +206,7 @@ Unregisters a GameMap from the server.
 
 ### Region Operations
 
-#### `clear [all] entit(ies|y) (in|from) [region] %skgameregion%`
+#### `clear [all] entit(ies|y) (in|from) [region] %skarena%`
 Removes all non-player entities from a region.
 ```skript
 clear all entities in arena of event-session
@@ -353,20 +402,17 @@ Creates a cuboid Region from two corners.
 set {_r} to cuboid region from {_pos1} to {_pos2}
 ```
 
-#### `[all] blocks (in|inside|of) [region] %skgameregion%`
-Returns all blocks in the region.
+#### `[all] blocks (in|inside|of) [region] %skarena%`
+Returns all blocks in the arena.
 
-#### `[all] %entitydatas% (in|inside|of) [region] %skgameregion%`
-Returns entities of a type in the region.
+#### `[all] %entitydatas% (in|inside|of) [region] %skarena%`
+Returns entities of a type in the arena.
 
-#### `[all] players (in|inside|of) [region] %skgameregion%`
-Returns online players inside the region.
+#### `[all] players (in|inside|of) [region] %skarena%`
+Returns online players inside the arena.
 
-#### `min[imum] [corner] of [region] %skgameregion%` / `max[imum] [corner] of …`
-Returns the min or max corner location of the region's bounding box. _(SkBee module)_
-
-#### `worldguard region %string% (in|of) [world] %world%`
-Returns a Region wrapping a WorldGuard protected region by name. _(WorldGuard module)_
+#### `min[imum] [corner] of [region] %skarena%` / `max[imum] [corner] of …`
+Returns the min or max corner location of the arena's bounding box.
 
 ---
 
@@ -393,6 +439,33 @@ Boolean — whether the server is in maintenance mode (no new games start). SET.
 ```skript
 set maintenance mode to true
 ```
+
+#### `locale %string% for %player%`
+Returns the localized string for the given player from a script-defined locale namespace. Key format: `"namespace:key"`. Useful for inline interpolation in format strings.
+```skript
+set {_msg} to locale "bomberman:game.start" for event-player
+
+# Per-player locale inline in format string
+loop session players of event-session:
+    send "&a%locale ""koth:game.start"" for loop-player%" to loop-player
+```
+
+---
+
+#### `session duration of %session%`
+Returns a Timespan representing how long the current game has been running (since `game start`). Returns 0 if not STARTED.
+```skript
+on "parkour" game start:
+    Parkour_TimeoutLoop(event-session)
+
+local function Parkour_TimeoutLoop(session: session):
+    while session state of {_session} is STARTED:
+        if session duration of {_session} > 10 minutes:
+            stop game of {_session} with reason "TIMEOUT"
+        wait 5 seconds
+```
+
+---
 
 #### `skgame message %string% [for %-player%] [with [arguments] %-objects%]`
 Returns a localized message string. _(MessagesModule)_
@@ -435,6 +508,22 @@ True if the player(s) have the SPECTATOR role in the session.
 ### `%players% (is|are) [a] player (in|of) %session%`
 True if the player(s) have the PLAYER role in the session.
 
+### `%player% is in zone %string% of %session%`
+True if the player is inside the named gamemap value region of the session's current map. The key must refer to a gamemap value of type `arena` or `zone`. Returns false (with a warning) if the key is not set or the value is not a region.
+```skript
+on "koth" game start:
+    Koth_HillTick(event-session)
+
+local function Koth_HillTick(session: session):
+    while session state of {_session} is STARTED:
+        set {_in_hill::*} to (session players of {_session}) where [input is in zone "hill_region" of {_session}]
+        if size of {_in_hill::*} is 1:
+            add 1 to score of {_in_hill::1}
+        wait 1 second
+```
+
+---
+
 ### `%offlineplayers% (is|are) in [the] quickplay queue`
 True if the player(s) are queued in quickplay.
 
@@ -449,7 +538,7 @@ Custom types SkGame registers with Skript for use in `%type%` expression slots:
 | `session` | Session | Runtime game instance. Default event-value is `event-session`. |
 | `minigame` | MiniGame | Game type definition. Default event-value is `event-minigame`. |
 | `gamemap` | GameMap | Arena definition. Default event-value is `event-map`. |
-| `skgameregion` | Region | Cuboid, SkBee bound, or WorldGuard region. |
+| `skarena` | Region | Cuboid arena defined via admin wand. |
 | `customvalue` | CustomValue | A typed key/value schema entry. |
 | `sessionstate` | SessionState enum | `LOBBY`, `STARTING`, `STARTED`, `PREPARATION` |
 | `sessionvisibility` | SessionVisibility enum | `PUBLIC`, `INVITE_ONLY`, `CODE` |

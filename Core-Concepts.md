@@ -106,6 +106,58 @@ on "mygame" game stop:
 
 ---
 
+## Zone
+
+A **Zone** is a named sub-region of a map's arena, stored as a gamemap value of type `an arena` (or `a zone`). Zones let you define smaller areas within the arena that have gameplay meaning — a hill in KOTH, flag zones in CTF, a safe room.
+
+```skript
+register minigame with id "koth":
+    values:
+        gamemap value "hill_region":
+            name: "Hill region"
+            type: an arena
+            description: "The region that counts as the hill"
+```
+
+Check if a player is inside a zone at runtime:
+```skript
+if event-player is in zone "hill_region" of event-session:
+    add 1 to score of event-player
+```
+
+The zone condition looks up the gamemap value by key and checks if the player's location is inside it. Logs a warning if the key is not set.
+
+---
+
+## Locale
+
+The **Locale system** lets scripts define per-player messages in multiple languages. Define a `locale "ns":` block at the top level of any `.sk` file:
+
+```skript
+locale "koth":
+    game.start:
+        cs: "&aKing of the Hill začal!"
+        en: "&aKing of the Hill started!"
+    game.over:
+        en: "&7Game over."
+```
+
+Send a localized message to players:
+```skript
+send locale "koth:game.start" to session players of event-session
+send actionbar locale "koth:hill.info" to session players of event-session
+```
+
+Each player receives the text in their own language (from their Minecraft locale setting). Falls back to `en` if their language is not defined.
+
+Use `locale "x:y" for player` as an expression in format strings:
+```skript
+loop session players of event-session:
+    send "&e%{_winner}% &a%locale ""koth:winner.suffix"" for loop-player%" to loop-player
+```
+
+---
+
 ## GamePlayer
 
 A **GamePlayer** wraps per-player state inside a session. It is created when a player joins and destroyed when they leave.

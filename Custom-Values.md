@@ -37,7 +37,8 @@ register minigame with id "mygame":
 | `a text` / `a string` | String |
 | `a number` | Number |
 | `a location` | Location |
-| `a region` | SkGame Region |
+| `an arena` | SkGame Arena (cuboid region) |
+| `a zone` | SkGame Arena (alias for `an arena` — used semantically for sub-regions) |
 | `a timespan` | Timespan |
 | `a boolean` | Boolean |
 | `an item` / `an itemstack` | ItemStack |
